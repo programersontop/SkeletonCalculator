@@ -120,6 +120,55 @@ public final class CalculatorScreen extends Screen {
         return false;
     }
 
+
+    private void drawNeonButton(DrawContext context, String label,
+                                int x, int y, int buttonWidth, int buttonHeight,
+                                int mouseX, int mouseY) {
+        boolean hovered = mouseX >= x && mouseX < x + buttonWidth
+            && mouseY >= y && mouseY < y + buttonHeight;
+
+        int background = hovered ? 0xFF1D4B4B : 0xFF10232D;
+        int border = hovered ? 0xFF7CFFE0 : 0xFF35E6B5;
+        int text = hovered ? 0xFFFFFFFF : 0xFFBDFCEF;
+
+        context.fill(x, y, x + buttonWidth, y + buttonHeight, background);
+        context.fill(x, y, x + buttonWidth, y + 1, border);
+        context.fill(x, y + buttonHeight - 1, x + buttonWidth, y + buttonHeight, border);
+        context.fill(x, y, x + 1, y + buttonHeight, border);
+        context.fill(x + buttonWidth - 1, y, x + buttonWidth, y + buttonHeight, border);
+
+        context.drawTextWithShadow(
+            textRenderer, label,
+            x + (buttonWidth - textRenderer.getWidth(label)) / 2,
+            y + (buttonHeight - 8) / 2,
+            text
+        );
+    }
+
+    private void drawNeonButtons(DrawContext context, int mouseX, int mouseY) {
+        int x = panelX() + 12;
+        int y = panelY() + 120;
+        String[][] keys = {
+            {"7", "8", "9", "/"},
+            {"4", "5", "6", "*"},
+            {"1", "2", "3", "-"},
+            {"0", ".", "(", "+"}
+        };
+
+        for (int row = 0; row < 4; row++) {
+            for (int col = 0; col < 4; col++) {
+                drawNeonButton(context, keys[row][col],
+                    x + col * 46, y + row * 26, 42, 22, mouseX, mouseY);
+            }
+        }
+
+        drawNeonButton(context, ")", x, y + 106, 42, 22, mouseX, mouseY);
+        drawNeonButton(context, "DEL", x + 46, y + 106, 42, 22, mouseX, mouseY);
+        drawNeonButton(context, "CLEAR", x + 92, y + 106, 42, 22, mouseX, mouseY);
+        drawNeonButton(context, "=", x + 138, y + 106, 42, 22, mouseX, mouseY);
+        drawNeonButton(context, "CLOSE", x, y + 136, 180, 22, mouseX, mouseY);
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int x = panelX();
@@ -196,5 +245,6 @@ public final class CalculatorScreen extends Screen {
         );
 
         super.render(context, mouseX, mouseY, delta);
+        drawNeonButtons(context, mouseX, mouseY);
     }
 }
