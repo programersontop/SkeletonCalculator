@@ -171,14 +171,16 @@ public final class CalculatorScreen extends Screen {
         boolean operator = label.equals("/") || label.equals("*")
             || label.equals("-") || label.equals("+") || label.equals("=")
             || label.equals("DEL") || label.equals("CLEAR");
-        int background = hovered ? 0xFF8A3038
-            : operator ? 0xFF61252C : 0xFF183D29;
-        int border = hovered ? 0xFFFFE5B0
-            : operator ? 0xFFE7D8B1 : 0xFF42A85A;
+        int background = hovered ? 0xFF355D83
+            : operator ? 0xFF253D68 : 0xFF182B48;
+        int border = hovered ? 0xFFFFD88A
+            : operator ? 0xFF8CB8E5 : 0xFF8EDBFF;
         int text = hovered ? 0xFFFFFFFF
-            : operator ? 0xFFFFE3B5 : 0xFFE1F4DF;
+            : operator ? 0xFFFFDC9A : 0xFFE4F5FF;
 
-        context.fill(x, y, x + buttonWidth, y + buttonHeight, background);
+        context.fill(x + 1, y + 2, x + buttonWidth, y + buttonHeight, 0xFF0A1328);
+        context.fill(x, y, x + buttonWidth, y + buttonHeight - 1, background);
+        context.fill(x + 1, y + 1, x + buttonWidth - 1, y + 2, 0xFFB5D9FF);
         context.fill(x, y, x + buttonWidth, y + 1, border);
         context.fill(x, y + buttonHeight - 1, x + buttonWidth, y + buttonHeight, border);
         context.fill(x, y, x + 1, y + buttonHeight, border);
@@ -216,31 +218,56 @@ public final class CalculatorScreen extends Screen {
         drawNeonButton(context, "CLOSE", x, y + 88, 117, 15, mouseX, mouseY);
     }
 
+    private void snow(DrawContext c, int x, int y, int size) {
+        c.fill(x + 1, y - size + 1, x + 2, y + size + 2, 0xFF345D9A);
+        c.fill(x - size + 1, y + 1, x + size + 2, y + 2, 0xFF345D9A);
+        c.fill(x, y - size, x + 1, y + size + 1, 0xFFE5F7FF);
+        c.fill(x - size, y, x + size + 1, y + 1, 0xFFE5F7FF);
+        if (size > 2) {
+            c.fill(x - 2, y - 2, x - 1, y - 1, 0xFF8BD7FF);
+            c.fill(x + 2, y - 2, x + 3, y - 1, 0xFF8BD7FF);
+            c.fill(x - 2, y + 2, x - 1, y + 3, 0xFF8BD7FF);
+            c.fill(x + 2, y + 2, x + 3, y + 3, 0xFF8BD7FF);
+        }
+    }
+
+    private void animateSnow(DrawContext c, int x, int y) {
+        long time = System.currentTimeMillis();
+        for (int i = 0; i < 9; i++) {
+            int px = x + 5 + (i * 47 + (int)(Math.sin(time / 650.0 + i) * 3)) % (W - 12);
+            int py = y + 5 + (int)((time / (35 + i * 7) + i * 23) % 46);
+            int size = 1 + i % 3;
+            if (py < y + 27 && px < x + 116) continue;
+            if (py >= y + 31 && px > x + 8 && px < x + W - 8) continue;
+            snow(c, px, py, size);
+        }
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int x = panelX();
         int y = panelY();
 
         // Shadow
-        context.fill(x + 5, y + 5, x + W + 5, y + H + 5, 0x90000000);
+        context.fill(x + 3, y + 3, x + W + 3, y + H + 3, 0x90000000);
 
         // Main panel
-        context.fill(x, y, x + W, y + H, 0xF015241C);
+        context.fill(x, y, x + W, y + H, 0xEE101B35);
 
         // Neon frame
-        context.fill(x, y, x + W, y + 3, 0xFF42A85A);
-        context.fill(x, y, x + 3, y + H, 0xFF42A85A);
-        context.fill(x + W - 3, y, x + W, y + H, 0xFFB63B45);
-        context.fill(x, y + H - 3, x + W, y + H, 0xFFB63B45);
+        context.fill(x, y, x + W, y + 3, 0xFF8EDBFF);
+        context.fill(x, y, x + 3, y + H, 0xFF8EDBFF);
+        context.fill(x + W - 3, y, x + W, y + H, 0xFF597ED0);
+        context.fill(x, y + H - 3, x + W, y + H, 0xFF597ED0);
 
         // Snow-like festive trim
         for (int i = 8; i < W - 8; i += 12) {
-            context.fill(x + i, y + 3, x + i + 3, y + 4, 0xFFFFF3DC);
+            context.fill(x + i, y + 3, x + i + 3, y + 4, 0xFFD8F4FF);
         }
 
         // Header
-        context.fill(x + 4, y + 3, x + W - 4, y + 28, 0xFF142632);
-        context.fill(x + 9, y + 10, x + 12, y + 23, 0xFF42A85A);
+        context.fill(x + 4, y + 3, x + W - 4, y + 28, 0xFF1D3155);
+        context.fill(x + 9, y + 10, x + 12, y + 23, 0xFF8EDBFF);
 
         context.drawTextWithShadow(
             textRenderer, "CALC",
@@ -248,23 +275,23 @@ public final class CalculatorScreen extends Screen {
         );
 
         context.drawTextWithShadow(
-            textRenderer, "VANOCE",
-            x + 18, y + 18, 0xFF72B8AA
+            textRenderer, "FROST",
+            x + 18, y + 18, 0xFF8BBDE8
         );
 
-        context.fill(x + W - 40, y + 12, x + W - 34, y + 18, 0xFF42A85A);
+        snow(context, x + W - 11, y + 14, 4);
         context.drawTextWithShadow(
             textRenderer, "READY",
-            x + W - 34, y + 11, 0xFF8FEBD7
+            x + W - 34, y + 11, 0xFFFFD88A
         );
 
         // Display
-        context.fill(x + 8, y + 31, x + W - 8, y + 59, 0xFF050D14);
-        context.fill(x + 8, y + 31, x + W - 8, y + 33, 0xFF42A85A);
+        context.fill(x + 8, y + 31, x + W - 8, y + 59, 0xFF0A142A);
+        context.fill(x + 8, y + 31, x + W - 8, y + 33, 0xFF8EDBFF);
 
         context.drawTextWithShadow(
             textRenderer, "EXPRESSION",
-            x + 13, y + 36, 0xFF72B8AA
+            x + 13, y + 36, 0xFF8BBDE8
         );
 
         String display = input.isEmpty() ? "0" : formattedExpression();
@@ -280,7 +307,7 @@ public final class CalculatorScreen extends Screen {
 
         context.drawTextWithShadow(
             textRenderer, display,
-            x + 13, y + 46, result.equals("Error") ? 0xFFFF7777 : 0xFF70D477
+            x + 13, y + 46, result.equals("Error") ? 0xFFFF7777 : 0xFFB8E9FF
         );
 
         String history = lastCalculation.isEmpty()
@@ -290,18 +317,18 @@ public final class CalculatorScreen extends Screen {
             history = history.substring(1);
         }
         context.drawText(
-            textRenderer, history, x + 13, y + 55, 0xFF78949B, false
+            textRenderer, history, x + 13, y + 55, 0xFF89A9CB, false
         );
 
         // Keypad background
-        context.fill(x + 6, y + 63, x + W - 6, y + 170, 0x401B3540);
+        context.fill(x + 6, y + 63, x + W - 6, y + 170, 0x40364E83);
 
         // Footer
-        context.fill(x + 8, y + 174, x + W - 8, y + 175, 0xFF29434A);
+        context.fill(x + 8, y + 174, x + W - 8, y + 175, 0xFF587DB2);
 
         context.drawTextWithShadow(
             textRenderer, "ENTER = RESULT",
-            x + 9, y + 180, 0xFF78949B
+            x + 9, y + 180, 0xFF89A9CB
         );
 
         String creator = "Created by Doslovamatty";
@@ -309,10 +336,11 @@ public final class CalculatorScreen extends Screen {
         context.drawTextWithShadow(
             textRenderer, creator,
             x + W - 9 - textRenderer.getWidth(creator),
-            y + 187, 0xFF70D477
+            y + 187, 0xFFB8E9FF
         );
 
         super.render(context, mouseX, mouseY, delta);
         drawNeonButtons(context, mouseX, mouseY);
+        animateSnow(context, x, y);
     }
 }
