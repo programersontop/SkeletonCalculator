@@ -2,6 +2,7 @@
 package cz.kalkulacka;
 
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
@@ -108,7 +109,8 @@ public final class CalculatorScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         if (keyCode >= GLFW.GLFW_KEY_0 && keyCode <= GLFW.GLFW_KEY_9) {
             append(String.valueOf((char) keyCode));
             return true;
@@ -133,7 +135,7 @@ public final class CalculatorScreen extends Screen {
             case GLFW.GLFW_KEY_LEFT_BRACKET -> append("(");
             case GLFW.GLFW_KEY_RIGHT_BRACKET -> append(")");
             default -> {
-                return super.keyPressed(keyCode, scanCode, modifiers);
+                return super.keyPressed(input);
             }
         }
         return true;
