@@ -11,83 +11,88 @@ public final class CalculatorScreen extends Screen {
     private String result = "";
     private final Screen parent;
 
-    private static final int W = 184;
-    private static final int H = 246;
+    private static final int PANEL_WIDTH = 270;
+    private static final int PANEL_HEIGHT = 340;
 
     public CalculatorScreen() {
         this(null);
     }
 
     public CalculatorScreen(Screen parent) {
-        super(Text.literal("Skeleton Calculator"));
+        super(Text.literal("Calculator"));
         this.parent = parent;
-    }
-
-    private int panelX() {
-        return width - W - 12;
-    }
-
-    private int panelY() {
-        return 12;
     }
 
     @Override
     protected void init() {
-        int x = panelX() + 10;
-        int y = panelY() + 78;
+        int x = width - PANEL_WIDTH - 24;
+        int y = 30;
 
-        String[][] keys = {
+        String[][] labels = {
+            {"7", "8", "9", "÷"},
+            {"4", "5", "6", "×"},
+            {"1", "2", "3", "−"},
+            {"(", "0", ")", "+"},
+            {"C", "DEL", ".", "="}
+        };
+
+        String[][] values = {
             {"7", "8", "9", "/"},
             {"4", "5", "6", "*"},
             {"1", "2", "3", "-"},
-            {"0", ".", "(", "+"}
+            {"(", "0", ")", "+"},
+            {"C", "DEL", ".", "="}
         };
 
-        for (int row = 0; row < 4; row++) {
-            for (int col = 0; col < 4; col++) {
-                String key = keys[row][col];
+        int buttonWidth = 58;
+        int buttonHeight = 32;
+        int gap = 7;
+        int startX = x + 12;
+        int startY = y + 112;
 
-                addDrawableChild(ButtonWidget.builder(
-                    Text.literal(key),
-                    b -> append(key)
-                ).dimensions(x + col * 40, y + row * 25, 37, 22).build());
+        for (int row = 0; row < labels.length; row++) {
+            for (int col = 0; col < labels[row].length; col++) {
+                String label = labels[row][col];
+                String value = values[row][col];
+
+                int bx = startX + col * (buttonWidth + gap);
+                int by = startY + row * (buttonHeight + gap);
+
+                addDrawableChild(
+                    ButtonWidget.builder(Text.literal(label), b -> press(value))
+                        .dimensions(bx, by, buttonWidth, buttonHeight)
+                        .build()
+                );
             }
         }
 
-        addDrawableChild(ButtonWidget.builder(
-            Text.literal(")"), b -> append(")")
-        ).dimensions(x, y + 100, 37, 22).build());
+        addDrawableChild(
+            ButtonWidget.builder(Text.literal("CLOSE"), b -> close())
+                .dimensions(x + 12, y + 308, 246, 22)
+                .build()
+        );
+    }
 
-        addDrawableChild(ButtonWidget.builder(
-            Text.literal("DEL"), b -> {
+    private void press(String key) {
+        switch (key) {
+            case "C" -> {
+                input = "";
+                result = "";
+            }
+            case "DEL" -> {
                 if (!input.isEmpty()) {
                     input = input.substring(0, input.length() - 1);
                 }
                 result = "";
             }
-        ).dimensions(x + 40, y + 100, 37, 22).build());
-
-        addDrawableChild(ButtonWidget.builder(
-            Text.literal("CLEAR"), b -> {
-                input = "";
+            case "=" -> calculate();
+            default -> {
+                if (input.length() < 80) {
+                    input += key;
+                }
                 result = "";
             }
-        ).dimensions(x + 80, y + 100, 37, 22).build());
-
-        addDrawableChild(ButtonWidget.builder(
-            Text.literal("="), b -> calculate()
-        ).dimensions(x + 120, y + 100, 37, 22).build());
-
-        addDrawableChild(ButtonWidget.builder(
-            Text.literal("CLOSE"), b -> close()
-        ).dimensions(x, y + 130, 157, 22).build());
-    }
-
-    private void append(String key) {
-        if (input.length() < 80) {
-            input += key;
         }
-        result = "";
     }
 
     private void calculate() {
@@ -96,6 +101,41 @@ public final class CalculatorScreen extends Screen {
         } catch (IllegalArgumentException ex) {
             result = "Invalid expression";
         }
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        int x = width - PANEL_WIDTH - 24;
+        int y = 30;
+
+        // Dark panel and turquoise border
+        context.fill(x - 1, y - 1, x + PANEL_WIDTH + 1,
+            y + PANEL_HEIGHT + 1, 0xFF35D6D0);
+        context.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT,
+            0xF5101724);
+
+        // Header
+        context.fill(x, y, x + PANEL_WIDTH, y + 42, 0xFF202E40);
+        context.drawText(textRenderer, "CALCULATOR",
+            x + 14, y + 15, 0xFF55E6DF, false);
+
+        // Display
+        context.fill(x + 12, y + 53, x + PANEL_WIDTH - 12,
+            y + 101, 0xFF080E18);
+
+        String shownInput = input.isEmpty() ? "0" : input;
+        while (shownInput.length() > 1 &&
+            textRenderer.getWidth(shownInput) > 225) {
+            shownInput = shownInput.substring(1);
+        }
+
+        context.drawText(textRenderer, shownInput,
+            x + 20, y + 65, 0xFFFFFFFF, false);
+
+        context.drawText(textRenderer, result,
+            x + 20, y + 83, 0xFF55E6DF, false);
+
+        super.render(context, mouseX, mouseY, delta);
     }
 
     @Override
@@ -109,68 +149,4 @@ public final class CalculatorScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int x = panelX();
-        int y = panelY();
-
-        // Shadow
-        context.fill(x + 4, y + 4, x + W + 4, y + H + 4, 0x90000000);
-
-        // Main panel
-        context.fill(x, y, x + W, y + H, 0xF00D1720);
-
-        // Neon frame
-        context.fill(x, y, x + W, y + 3, 0xFF35D6A0);
-        context.fill(x, y, x + 3, y + H, 0xFF35D6A0);
-        context.fill(x + W - 3, y, x + W, y + H, 0xFF244C48);
-        context.fill(x, y + H - 3, x + W, y + H, 0xFF244C48);
-
-        // Header
-        context.fill(x + 4, y + 4, x + W - 4, y + 30, 0xFF142A30);
-
-        context.drawTextWithShadow(
-            textRenderer, "SKELETON CALC",
-            x + 10, y + 12, 0xFF65F0BB
-        );
-
-        context.drawTextWithShadow(
-            textRenderer, "MINECRAFT EDITION",
-            x + 10, y + 37, 0xFF8AABB0
-        );
-
-        // Display
-        context.fill(x + 9, y + 52, x + W - 9, y + 72, 0xFF071018);
-
-        context.drawTextWithShadow(
-            textRenderer, "INPUT",
-            x + 13, y + 58, 0xFF65F0BB
-        );
-
-        String visible = input.isEmpty() ? "0" : input;
-        while (visible.length() > 1 &&
-            textRenderer.getWidth(visible) > 155) {
-            visible = visible.substring(1);
-        }
-
-        context.drawTextWithShadow(
-            textRenderer, visible,
-            x + 12, y + 162, 0xFFFFFFFF
-        );
-
-        context.drawTextWithShadow(
-            textRenderer,
-            "RESULT: " + (result.isEmpty() ? "---" : result),
-            x + 10, y + 190, 0xFF65F0BB
-        );
-
-        context.drawTextWithShadow(
-            textRenderer, "JAVA EDITION  |  1.21.11",
-            x + 10, y + 222, 0xFF78949B
-        );
-
-        super.render(context, mouseX, mouseY, delta);
-    }
 }
-
