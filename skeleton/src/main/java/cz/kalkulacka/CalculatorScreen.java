@@ -14,8 +14,8 @@ public final class CalculatorScreen extends Screen {
     private String lastCalculation = "";
     private final Screen parent;
 
-    private static final int W = 170;
-    private static final int H = 254;
+    private static final int W = 136;
+    private static final int H = 196;
 
     public CalculatorScreen() {
         this(null);
@@ -27,17 +27,17 @@ public final class CalculatorScreen extends Screen {
     }
 
     private int panelX() {
-        return Math.max(6, width - W - 8);
+        return Math.max(6, width - W - 4);
     }
 
     private int panelY() {
-        return 8;
+        return 4;
     }
 
     @Override
     protected void init() {
         int x = panelX() + 9;
-        int y = panelY() + 96;
+        int y = panelY() + 66;
 
         String[][] keys = {
             {"7", "8", "9", "/"},
@@ -54,35 +54,35 @@ public final class CalculatorScreen extends Screen {
                     Text.literal(key),
                     b -> append(key)
                 ).dimensions(
-                    x + col * 36, y + row * 21, 32, 18
+                    x + col * 30, y + row * 17, 27, 15
                 ).build());
             }
         }
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal(")"), b -> append(")")
-        ).dimensions(x, y + 181, 32, 18).build());
+        ).dimensions(x, y + 70, 27, 15).build());
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal("DEL"), b -> {
                 deleteLast();
             }
-        ).dimensions(x + 36, y + 181, 32, 18).build());
+        ).dimensions(x + 30, y + 70, 27, 15).build());
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal("CLEAR"), b -> {
                 input = "";
                 result = "";
             }
-        ).dimensions(x + 72, y + 181, 48, 18).build());
+        ).dimensions(x + 60, y + 70, 30, 15).build());
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal("="), b -> calculate()
-        ).dimensions(x + 126, y + 181, 35, 18).build());
+        ).dimensions(x + 90, y + 70, 27, 15).build());
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal("CLOSE"), b -> close()
-        ).dimensions(x, y + 207, 152, 18).build());
+        ).dimensions(x, y + 88, 117, 15).build());
     }
 
     private void append(String key) {
@@ -171,12 +171,12 @@ public final class CalculatorScreen extends Screen {
         boolean operator = label.equals("/") || label.equals("*")
             || label.equals("-") || label.equals("+") || label.equals("=")
             || label.equals("DEL") || label.equals("CLEAR");
-        int background = hovered ? 0xFF1D4B4B
-            : operator ? 0xFF17343D : 0xFF10232D;
-        int border = hovered ? 0xFF7CFFE0
-            : operator ? 0xFF42AFA0 : 0xFF35E6B5;
+        int background = hovered ? 0xFF8A3038
+            : operator ? 0xFF61252C : 0xFF183D29;
+        int border = hovered ? 0xFFFFE5B0
+            : operator ? 0xFFE7D8B1 : 0xFF42A85A;
         int text = hovered ? 0xFFFFFFFF
-            : operator ? 0xFF75E8D0 : 0xFFBDFCEF;
+            : operator ? 0xFFFFE3B5 : 0xFFE1F4DF;
 
         context.fill(x, y, x + buttonWidth, y + buttonHeight, background);
         context.fill(x, y, x + buttonWidth, y + 1, border);
@@ -194,7 +194,7 @@ public final class CalculatorScreen extends Screen {
 
     private void drawNeonButtons(DrawContext context, int mouseX, int mouseY) {
         int x = panelX() + 9;
-        int y = panelY() + 96;
+        int y = panelY() + 66;
         String[][] keys = {
             {"7", "8", "9", "/"},
             {"4", "5", "6", "*"},
@@ -205,15 +205,15 @@ public final class CalculatorScreen extends Screen {
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
                 drawNeonButton(context, keys[row][col],
-                    x + col * 36, y + row * 21, 32, 18, mouseX, mouseY);
+                    x + col * 30, y + row * 17, 27, 15, mouseX, mouseY);
             }
         }
 
-        drawNeonButton(context, ")", x, y + 181, 32, 18, mouseX, mouseY);
-        drawNeonButton(context, "DEL", x + 36, y + 181, 32, 18, mouseX, mouseY);
-        drawNeonButton(context, "CLEAR", x + 72, y + 181, 48, 18, mouseX, mouseY);
-        drawNeonButton(context, "=", x + 126, y + 181, 35, 18, mouseX, mouseY);
-        drawNeonButton(context, "CLOSE", x, y + 207, 152, 18, mouseX, mouseY);
+        drawNeonButton(context, ")", x, y + 70, 27, 15, mouseX, mouseY);
+        drawNeonButton(context, "DEL", x + 30, y + 70, 27, 15, mouseX, mouseY);
+        drawNeonButton(context, "CLEAR", x + 60, y + 70, 30, 15, mouseX, mouseY);
+        drawNeonButton(context, "=", x + 90, y + 70, 27, 15, mouseX, mouseY);
+        drawNeonButton(context, "CLOSE", x, y + 88, 117, 15, mouseX, mouseY);
     }
 
     @Override
@@ -225,41 +225,46 @@ public final class CalculatorScreen extends Screen {
         context.fill(x + 5, y + 5, x + W + 5, y + H + 5, 0x90000000);
 
         // Main panel
-        context.fill(x, y, x + W, y + H, 0xF00B121B);
+        context.fill(x, y, x + W, y + H, 0xF015241C);
 
         // Neon frame
-        context.fill(x, y, x + W, y + 3, 0xFF35E6B5);
-        context.fill(x, y, x + 3, y + H, 0xFF35E6B5);
-        context.fill(x + W - 3, y, x + W, y + H, 0xFF247C70);
-        context.fill(x, y + H - 3, x + W, y + H, 0xFF247C70);
+        context.fill(x, y, x + W, y + 3, 0xFF42A85A);
+        context.fill(x, y, x + 3, y + H, 0xFF42A85A);
+        context.fill(x + W - 3, y, x + W, y + H, 0xFFB63B45);
+        context.fill(x, y + H - 3, x + W, y + H, 0xFFB63B45);
+
+        // Snow-like festive trim
+        for (int i = 8; i < W - 8; i += 12) {
+            context.fill(x + i, y + 3, x + i + 3, y + 4, 0xFFFFF3DC);
+        }
 
         // Header
-        context.fill(x + 4, y + 4, x + W - 4, y + 37, 0xFF142632);
-        context.fill(x + 9, y + 10, x + 12, y + 29, 0xFF35E6B5);
+        context.fill(x + 4, y + 3, x + W - 4, y + 28, 0xFF142632);
+        context.fill(x + 9, y + 10, x + 12, y + 23, 0xFF42A85A);
 
         context.drawTextWithShadow(
-            textRenderer, "CALCULATOR",
+            textRenderer, "CALC",
             x + 18, y + 10, 0xFFFFFFFF
         );
 
         context.drawTextWithShadow(
-            textRenderer, "MINECRAFT EDITION",
-            x + 18, y + 24, 0xFF72B8AA
+            textRenderer, "VANOCE",
+            x + 18, y + 18, 0xFF72B8AA
         );
 
-        context.fill(x + W - 43, y + 12, x + W - 37, y + 18, 0xFF35E6B5);
+        context.fill(x + W - 40, y + 12, x + W - 34, y + 18, 0xFF42A85A);
         context.drawTextWithShadow(
             textRenderer, "READY",
             x + W - 34, y + 11, 0xFF8FEBD7
         );
 
         // Display
-        context.fill(x + 8, y + 44, x + W - 8, y + 86, 0xFF050D14);
-        context.fill(x + 8, y + 44, x + W - 8, y + 46, 0xFF35E6B5);
+        context.fill(x + 8, y + 31, x + W - 8, y + 59, 0xFF050D14);
+        context.fill(x + 8, y + 31, x + W - 8, y + 33, 0xFF42A85A);
 
         context.drawTextWithShadow(
-            textRenderer, "EXPRESSION  =  RESULT",
-            x + 13, y + 52, 0xFF72B8AA
+            textRenderer, "EXPRESSION",
+            x + 13, y + 36, 0xFF72B8AA
         );
 
         String display = input.isEmpty() ? "0" : formattedExpression();
@@ -275,7 +280,7 @@ public final class CalculatorScreen extends Screen {
 
         context.drawTextWithShadow(
             textRenderer, display,
-            x + 13, y + 68, result.equals("Error") ? 0xFFFF7777 : 0xFF42E6B5
+            x + 13, y + 46, result.equals("Error") ? 0xFFFF7777 : 0xFF70D477
         );
 
         String history = lastCalculation.isEmpty()
@@ -285,18 +290,18 @@ public final class CalculatorScreen extends Screen {
             history = history.substring(1);
         }
         context.drawText(
-            textRenderer, history, x + 13, y + 78, 0xFF78949B, false
+            textRenderer, history, x + 13, y + 55, 0xFF78949B, false
         );
 
         // Keypad background
-        context.fill(x + 6, y + 91, x + W - 6, y + 229, 0x401B3540);
+        context.fill(x + 6, y + 63, x + W - 6, y + 170, 0x401B3540);
 
         // Footer
-        context.fill(x + 8, y + 234, x + W - 8, y + 235, 0xFF29434A);
+        context.fill(x + 8, y + 174, x + W - 8, y + 175, 0xFF29434A);
 
         context.drawTextWithShadow(
-            textRenderer, "JAVA • ENTER = CALCULATE",
-            x + 9, y + 239, 0xFF78949B
+            textRenderer, "ENTER = RESULT",
+            x + 9, y + 180, 0xFF78949B
         );
 
         String creator = "Created by Doslovamatty";
@@ -304,7 +309,7 @@ public final class CalculatorScreen extends Screen {
         context.drawTextWithShadow(
             textRenderer, creator,
             x + W - 9 - textRenderer.getWidth(creator),
-            y + 247, 0xFF42E6B5
+            y + 187, 0xFF70D477
         );
 
         super.render(context, mouseX, mouseY, delta);
