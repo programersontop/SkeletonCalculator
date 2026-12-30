@@ -5,10 +5,12 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public final class CalculatorScreen extends Screen {
     private String input = "";
     private String result = "";
+    private String lastCalculation = "";
     private final Screen parent;
 
     private static final int W = 210;
@@ -62,10 +64,7 @@ public final class CalculatorScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(
             Text.literal("DEL"), b -> {
-                if (!input.isEmpty()) {
-                    input = input.substring(0, input.length() - 1);
-                }
-                result = "";
+                deleteLast();
             }
         ).dimensions(x + 46, y + 106, 42, 22).build());
 
@@ -92,12 +91,52 @@ public final class CalculatorScreen extends Screen {
         result = "";
     }
 
+    private void deleteLast() {
+        if (!input.isEmpty()) {
+            input = input.substring(0, input.length() - 1);
+        }
+        result = "";
+    }
+
     private void calculate() {
         try {
             result = Calculator.calculate(input);
+            lastCalculation = input + " = " + result;
         } catch (IllegalArgumentException ex) {
             result = "Error";
         }
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode >= GLFW.GLFW_KEY_0 && keyCode <= GLFW.GLFW_KEY_9) {
+            append(String.valueOf((char) keyCode));
+            return true;
+        }
+        if (keyCode >= GLFW.GLFW_KEY_KP_0 && keyCode <= GLFW.GLFW_KEY_KP_9) {
+            append(String.valueOf((char) ('0' + keyCode - GLFW.GLFW_KEY_KP_0)));
+            return true;
+        }
+
+        switch (keyCode) {
+            case GLFW.GLFW_KEY_KP_ADD -> append("+");
+            case GLFW.GLFW_KEY_KP_SUBTRACT -> append("-");
+            case GLFW.GLFW_KEY_KP_MULTIPLY -> append("*");
+            case GLFW.GLFW_KEY_KP_DIVIDE -> append("/");
+            case GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_PERIOD -> append(".");
+            case GLFW.GLFW_KEY_EQUAL -> append("+");
+            case GLFW.GLFW_KEY_MINUS -> append("-");
+            case GLFW.GLFW_KEY_SLASH -> append("/");
+            case GLFW.GLFW_KEY_BACKSPACE, GLFW.GLFW_KEY_DELETE -> deleteLast();
+            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> calculate();
+            case GLFW.GLFW_KEY_ESCAPE -> close();
+            case GLFW.GLFW_KEY_LEFT_BRACKET -> append("(");
+            case GLFW.GLFW_KEY_RIGHT_BRACKET -> append(")");
+            default -> {
+                return super.keyPressed(keyCode, scanCode, modifiers);
+            }
+        }
+        return true;
     }
 
     private String formattedExpression() {
@@ -127,9 +166,15 @@ public final class CalculatorScreen extends Screen {
         boolean hovered = mouseX >= x && mouseX < x + buttonWidth
             && mouseY >= y && mouseY < y + buttonHeight;
 
-        int background = hovered ? 0xFF1D4B4B : 0xFF10232D;
-        int border = hovered ? 0xFF7CFFE0 : 0xFF35E6B5;
-        int text = hovered ? 0xFFFFFFFF : 0xFFBDFCEF;
+        boolean operator = label.equals("/") || label.equals("*")
+            || label.equals("-") || label.equals("+") || label.equals("=")
+            || label.equals("DEL") || label.equals("CLEAR");
+        int background = hovered ? 0xFF1D4B4B
+            : operator ? 0xFF17343D : 0xFF10232D;
+        int border = hovered ? 0xFF7CFFE0
+            : operator ? 0xFF42AFA0 : 0xFF35E6B5;
+        int text = hovered ? 0xFFFFFFFF
+            : operator ? 0xFF75E8D0 : 0xFFBDFCEF;
 
         context.fill(x, y, x + buttonWidth, y + buttonHeight, background);
         context.fill(x, y, x + buttonWidth, y + 1, border);
@@ -200,6 +245,12 @@ public final class CalculatorScreen extends Screen {
             x + 24, y + 27, 0xFF72B8AA
         );
 
+        context.fill(x + W - 48, y + 15, x + W - 40, y + 23, 0xFF35E6B5);
+        context.drawTextWithShadow(
+            textRenderer, "READY",
+            x + W - 35, y + 16, 0xFF8FEBD7
+        );
+
         // Display
         context.fill(x + 10, y + 53, x + W - 10, y + 108, 0xFF050D14);
         context.fill(x + 10, y + 53, x + W - 10, y + 55, 0xFF35E6B5);
@@ -222,7 +273,17 @@ public final class CalculatorScreen extends Screen {
 
         context.drawTextWithShadow(
             textRenderer, display,
-            x + 16, y + 82, 0xFF42E6B5
+            x + 16, y + 82, result.equals("Error") ? 0xFFFF7777 : 0xFF42E6B5
+        );
+
+        String history = lastCalculation.isEmpty()
+            ? "TYPE OR TAP A KEY"
+            : "LAST: " + lastCalculation;
+        while (history.length() > 1 && textRenderer.getWidth(history) > W - 32) {
+            history = history.substring(1);
+        }
+        context.drawText(
+            textRenderer, history, x + 16, y + 97, 0xFF78949B, false
         );
 
         // Keypad background
@@ -232,7 +293,7 @@ public final class CalculatorScreen extends Screen {
         context.fill(x + 10, y + 280, x + W - 10, y + 281, 0xFF29434A);
 
         context.drawTextWithShadow(
-            textRenderer, "JAVA EDITION",
+            textRenderer, "JAVA EDITION  •  KEYBOARD: ENTER",
             x + 12, y + 286, 0xFF78949B
         );
 
