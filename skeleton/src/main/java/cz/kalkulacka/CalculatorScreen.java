@@ -12,7 +12,7 @@ public final class CalculatorScreen extends Screen {
     private final Screen parent;
 
     private static final int W = 210;
-    private static final int H = 310;
+    private static final int H = 306;
 
     public CalculatorScreen() {
         this(null);
@@ -24,7 +24,7 @@ public final class CalculatorScreen extends Screen {
     }
 
     private int panelX() {
-        return width - W - 12;
+        return Math.max(8, width - W - 12);
     }
 
     private int panelY() {
@@ -34,7 +34,7 @@ public final class CalculatorScreen extends Screen {
     @Override
     protected void init() {
         int x = panelX() + 12;
-        int y = panelY() + 132;
+        int y = panelY() + 120;
 
         String[][] keys = {
             {"7", "8", "9", "/"},
@@ -50,7 +50,9 @@ public final class CalculatorScreen extends Screen {
                 addDrawableChild(ButtonWidget.builder(
                     Text.literal(key),
                     b -> append(key)
-                ).dimensions(x + col * 46, y + row * 26, 42, 22).build());
+                ).dimensions(
+                    x + col * 46, y + row * 26, 42, 22
+                ).build());
             }
         }
 
@@ -94,8 +96,16 @@ public final class CalculatorScreen extends Screen {
         try {
             result = Calculator.calculate(input);
         } catch (IllegalArgumentException ex) {
-            result = "Invalid expression";
+            result = "Error";
         }
+    }
+
+    private String formattedExpression() {
+        return input
+            .replace("+", " + ")
+            .replace("-", " - ")
+            .replace("*", " × ")
+            .replace("/", " ÷ ");
     }
 
     @Override
@@ -115,86 +125,74 @@ public final class CalculatorScreen extends Screen {
         int x = panelX();
         int y = panelY();
 
-        // Outer shadow
-        context.fill(x + 5, y + 5, x + W + 5, y + H + 5, 0x80000000);
+        // Shadow
+        context.fill(x + 5, y + 5, x + W + 5, y + H + 5, 0x90000000);
 
-        // Main background
-        context.fill(x, y, x + W, y + H, 0xF00D1420);
+        // Main panel
+        context.fill(x, y, x + W, y + H, 0xF00B121B);
 
-        // Accent border
-        context.fill(x, y, x + W, y + 3, 0xFF42E6B4);
-        context.fill(x, y, x + 3, y + H, 0xFF42E6B4);
-        context.fill(x + W - 3, y, x + W, y + H, 0xFF244C48);
-        context.fill(x, y + H - 3, x + W, y + H, 0xFF244C48);
+        // Neon frame
+        context.fill(x, y, x + W, y + 3, 0xFF35E6B5);
+        context.fill(x, y, x + 3, y + H, 0xFF35E6B5);
+        context.fill(x + W - 3, y, x + W, y + H, 0xFF247C70);
+        context.fill(x, y + H - 3, x + W, y + H, 0xFF247C70);
 
         // Header
         context.fill(x + 4, y + 4, x + W - 4, y + 43, 0xFF142632);
-        context.fill(x + 12, y + 13, x + 15, y + 34, 0xFF42E6B4);
+        context.fill(x + 12, y + 12, x + 16, y + 34, 0xFF35E6B5);
 
         context.drawTextWithShadow(
             textRenderer, "CALCULATOR",
-            x + 23, y + 13, 0xFFFFFFFF
+            x + 24, y + 12, 0xFFFFFFFF
         );
 
         context.drawTextWithShadow(
             textRenderer, "MINECRAFT EDITION",
-            x + 23, y + 27, 0xFF78A9A5
+            x + 24, y + 27, 0xFF72B8AA
         );
 
         // Display
-        context.fill(x + 10, y + 53, x + W - 10, y + 119, 0xFF071019);
-        context.fill(x + 10, y + 53, x + W - 10, y + 55, 0xFF42E6B4);
+        context.fill(x + 10, y + 53, x + W - 10, y + 108, 0xFF050D14);
+        context.fill(x + 10, y + 53, x + W - 10, y + 55, 0xFF35E6B5);
 
         context.drawTextWithShadow(
-            textRenderer, "EXPRESSION",
-            x + 17, y + 62, 0xFF78A9A5
+            textRenderer, "EXPRESSION  =  RESULT",
+            x + 16, y + 62, 0xFF72B8AA
         );
 
-        String visibleInput = input.isEmpty() ? "0" : input;
-        while (visibleInput.length() > 1 &&
-            textRenderer.getWidth(visibleInput) > 168) {
-            visibleInput = visibleInput.substring(1);
+        String display = input.isEmpty() ? "0" : formattedExpression();
+
+        if (!result.isEmpty()) {
+            display += " = " + result;
+        }
+
+        while (display.length() > 1 &&
+            textRenderer.getWidth(display) > W - 34) {
+            display = display.substring(1);
         }
 
         context.drawTextWithShadow(
-            textRenderer, visibleInput,
-            x + 17, y + 77, 0xFFFFFFFF
+            textRenderer, display,
+            x + 16, y + 82, 0xFF42E6B5
         );
 
-        context.drawTextWithShadow(
-            textRenderer, "RESULT",
-            x + 17, y + 99, 0xFF78A9A5
-        );
-
-        String visibleResult = result.isEmpty() ? "0" : result;
-        while (visibleResult.length() > 1 &&
-            textRenderer.getWidth(visibleResult) > 168) {
-            visibleResult = visibleResult.substring(1);
-        }
-
-        int resultX = x + W - 17 - textRenderer.getWidth(visibleResult);
-
-        context.drawTextWithShadow(
-            textRenderer, visibleResult,
-            resultX, y + 99, 0xFF42E6B4
-        );
-
-        // Button section background
-        context.fill(x + 8, y + 126, x + W - 8, y + 268, 0x401D3440);
+        // Keypad background
+        context.fill(x + 8, y + 114, x + W - 8, y + 266, 0x401B3540);
 
         // Footer
-        context.fill(x + 10, y + 276, x + W - 10, y + 277, 0xFF29434A);
+        context.fill(x + 10, y + 280, x + W - 10, y + 281, 0xFF29434A);
 
         context.drawTextWithShadow(
             textRenderer, "JAVA EDITION",
-            x + 12, y + 285, 0xFF78949B
+            x + 12, y + 286, 0xFF78949B
         );
 
         String creator = "Created by Doslovamatty";
+
         context.drawTextWithShadow(
             textRenderer, creator,
             x + W - 12 - textRenderer.getWidth(creator),
-            y + 296, 0xFF42E6B4
+            y + 294, 0xFF42E6B5
         );
 
         super.render(context, mouseX, mouseY, delta);
