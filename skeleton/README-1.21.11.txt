@@ -1,0 +1,1 @@
+Minecraft 1.21.11 / Fabric / Java 21. Run BUILD.bat with Gradle installed. Output: build/libs (not sources). This is source, not a compiled mod. Build not verified.

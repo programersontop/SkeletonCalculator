@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "kalkulacka",
+  "version": "1.0.0",
+  "name": "Calculator",
+  "description": "Simple calculator do Minecraftu. Opening with the key period.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "cz.kalkulacka.CalculatorMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
